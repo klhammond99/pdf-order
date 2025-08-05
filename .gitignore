@@ -1,0 +1,11 @@
+__pycache__
+!.gitkeep
+.env
+organized_by_organization/*
+output/*
+output_images/*
+source/*
+temp_images/*
+analysis_results*
+notes.txt
+analysis_results*

@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Details - PDF Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .nav-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 0 10px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-button:hover {
+            background: #0056b3;
+        }
+        .document-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 5px;
+            border-left: 4px solid #007bff;
+        }
+        .info-label {
+            font-weight: bold;
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+        .info-value {
+            color: #333;
+        }
+        .entities-section {
+            margin-bottom: 30px;
+        }
+        .entity-category {
+            margin-bottom: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .entity-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+        }
+        .entity-content {
+            padding: 15px;
+        }
+        .entity-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .entity-tag {
+            background: #e9ecef;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.9em;
+        }
+        .text-section {
+            margin-top: 30px;
+        }
+        .text-content {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: monospace;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+        .image-section {
+            margin-top: 30px;
+            text-align: center;
+        }
+        .document-image {
+            max-width: 100%;
+            height: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Document Details</h1>
+            <a href="/" class="nav-button">← Back to Dashboard</a>
+            <a href="/search" class="nav-button">🔍 Search</a>
+        </div>
+
+        <div class="document-info">
+            <h2>Document Information</h2>
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Filename</div>
+                    <div class="info-value">{{ document.filename }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Page Number</div>
+                    <div class="info-value">{{ document.page }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Document Type</div>
+                    <div class="info-value">{{ document.document_type }}</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-label">Image Path</div>
+                    <div class="info-value">{{ document.image_path }}</div>
+                </div>
+            </div>
+        </div>
+
+        {% if document.entities %}
+        <div class="entities-section">
+            <h2>📊 Extracted Entities</h2>
+            
+            {% if document.entities.names %}
+            <div class="entity-category">
+                <div class="entity-header">👤 Names ({{ document.entities.names|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for name in document.entities.names %}
+                        <span class="entity-tag">{{ name }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if document.entities.dates %}
+            <div class="entity-category">
+                <div class="entity-header">📅 Dates ({{ document.entities.dates|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for date in document.entities.dates %}
+                        <span class="entity-tag">{{ date }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if document.entities.organizations %}
+            <div class="entity-category">
+                <div class="entity-header">🏢 Organizations ({{ document.entities.organizations|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for org in document.entities.organizations %}
+                        <span class="entity-tag">{{ org }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if document.entities.locations %}
+            <div class="entity-category">
+                <div class="entity-header">📍 Locations ({{ document.entities.locations|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for location in document.entities.locations %}
+                        <span class="entity-tag">{{ location }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if document.entities.amounts %}
+            <div class="entity-category">
+                <div class="entity-header">💰 Amounts ({{ document.entities.amounts|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for amount in document.entities.amounts %}
+                        <span class="entity-tag">{{ amount }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if document.entities.keywords %}
+            <div class="entity-category">
+                <div class="entity-header">🔑 Keywords ({{ document.entities.keywords|length }})</div>
+                <div class="entity-content">
+                    <div class="entity-tags">
+                        {% for keyword in document.entities.keywords %}
+                        <span class="entity-tag">{{ keyword }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        {% if document.image_path %}
+        <div class="image-section">
+            <h2>📷 Document Image</h2>
+            <img src="/{{ document.image_path }}" alt="Document Page {{ document.page }}" class="document-image">
+        </div>
+        {% endif %}
+
+        <div class="text-section">
+            <h2>📝 Full Text Content</h2>
+            <div class="text-content">{{ document.full_text }}</div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Documents - PDF Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .nav-button {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 0 10px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .nav-button:hover {
+            background: #0056b3;
+        }
+        .search-form {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .search-input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+        .search-button {
+            background: #28a745;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .search-button:hover {
+            background: #218838;
+        }
+        .search-button:disabled {
+            background: #6c757d;
+            cursor: not-allowed;
+        }
+        .results-container {
+            margin-top: 30px;
+        }
+        .keyword-results {
+            margin-bottom: 30px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        .keyword-header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+        }
+        .match-item {
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+        .match-item:last-child {
+            border-bottom: none;
+        }
+        .match-file {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+        .match-context {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.9em;
+            margin: 5px 0;
+            border-left: 3px solid #007bff;
+        }
+        .no-results {
+            text-align: center;
+            color: #666;
+            padding: 40px;
+            font-style: italic;
+        }
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        .quick-searches {
+            margin-bottom: 20px;
+        }
+        .quick-search-tag {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 5px 10px;
+            margin: 2px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background 0.3s;
+        }
+        .quick-search-tag:hover {
+            background: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔍 Search Documents</h1>
+            <p>Search for keywords, names, dates, and other entities across all analyzed documents</p>
+            <a href="/" class="nav-button">← Back to Dashboard</a>
+        </div>
+
+        <div class="search-form">
+            <h3>Enter Keywords to Search</h3>
+            <input type="text" id="searchInput" class="search-input" 
+                   placeholder="Enter keywords separated by commas (e.g., john, smith, invoice, 2024)">
+            
+            <div class="quick-searches">
+                <strong>Quick searches:</strong>
+                <span class="quick-search-tag" onclick="addKeyword('names')">Names</span>
+                <span class="quick-search-tag" onclick="addKeyword('invoice')">Invoice</span>
+                <span class="quick-search-tag" onclick="addKeyword('receipt')">Receipt</span>
+                <span class="quick-search-tag" onclick="addKeyword('2024')">2024</span>
+                <span class="quick-search-tag" onclick="addKeyword('2025')">2025</span>
+                <span class="quick-search-tag" onclick="addKeyword('payment')">Payment</span>
+                <span class="quick-search-tag" onclick="addKeyword('amount')">Amount</span>
+                <span class="quick-search-tag" onclick="addKeyword('date')">Date</span>
+            </div>
+            
+            <button onclick="performSearch()" class="search-button" id="searchButton">
+                🔍 Search Documents
+            </button>
+        </div>
+
+        <div id="resultsContainer" class="results-container" style="display: none;">
+            <!-- Results will be populated here -->
+        </div>
+    </div>
+
+    <script>
+        function addKeyword(keyword) {
+            const input = document.getElementById('searchInput');
+            const currentValue = input.value.trim();
+            
+            if (currentValue === '') {
+                input.value = keyword;
+            } else {
+                const keywords = currentValue.split(',').map(k => k.trim());
+                if (!keywords.includes(keyword)) {
+                    input.value = currentValue + ', ' + keyword;
+                }
+            }
+        }
+
+        function performSearch() {
+            const input = document.getElementById('searchInput');
+            const keywords = input.value.split(',').map(k => k.trim()).filter(k => k !== '');
+            
+            if (keywords.length === 0) {
+                alert('Please enter at least one keyword to search for.');
+                return;
+            }
+
+            const button = document.getElementById('searchButton');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            // Show loading state
+            button.disabled = true;
+            button.textContent = '🔄 Searching...';
+            resultsContainer.style.display = 'block';
+            resultsContainer.innerHTML = '<div class="loading">Searching documents...</div>';
+
+            // Perform search
+            fetch('/api/search', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({ keywords: keywords })
+            })
+            .then(response => response.json())
+            .then(data => {
+                displayResults(data, keywords);
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                resultsContainer.innerHTML = '<div class="no-results">Error occurred while searching: ' + error + '</div>';
+            })
+            .finally(() => {
+                button.disabled = false;
+                button.textContent = '🔍 Search Documents';
+            });
+        }
+
+        function displayResults(results, keywords) {
+            const container = document.getElementById('resultsContainer');
+            let html = '';
+
+            let totalMatches = 0;
+            for (const keyword of keywords) {
+                totalMatches += results[keyword] ? results[keyword].length : 0;
+            }
+
+            if (totalMatches === 0) {
+                html = '<div class="no-results">No matches found for the specified keywords.</div>';
+            } else {
+                html += `<h2>Search Results (${totalMatches} matches found)</h2>`;
+                
+                for (const keyword of keywords) {
+                    const matches = results[keyword] || [];
+                    
+                    html += `<div class="keyword-results">`;
+                    html += `<div class="keyword-header">Keyword: "${keyword}" (${matches.length} matches)</div>`;
+                    
+                    if (matches.length === 0) {
+                        html += '<div class="match-item"><em>No matches found for this keyword</em></div>';
+                    } else {
+                        for (const match of matches) {
+                            html += `<div class="match-item">`;
+                            html += `<div class="match-file">📄 ${match.filename} - Page ${match.page} (${match.document_type})</div>`;
+                            
+                            for (const context of match.matches) {
+                                html += `<div class="match-context">${escapeHtml(context)}</div>`;
+                            }
+                            
+                            html += `</div>`;
+                        }
+                    }
+                    
+                    html += `</div>`;
+                }
+            }
+
+            container.innerHTML = html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Allow Enter key to trigger search
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                performSearch();
+            }
+        });
+    </script>
+</body>
+</html>
